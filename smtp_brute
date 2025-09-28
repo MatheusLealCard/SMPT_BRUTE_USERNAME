@@ -1,0 +1,34 @@
+#!/usr/bin/python
+
+import socket
+import re
+import sys
+
+if len(sys.argv) != 4:
+    print("USAGE: SMPT_BRUTE {IP} {PORT} {WORDLIST}")
+    sys.exit(1)
+
+ip = sys.argv[1]
+port = sys.argv[2]
+wordlist = sys.argv[3]
+
+#Se conecta a porta
+tcp = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+tcp.connect((ip, 25))
+
+#Pega banner
+#banner = tcp.recv(1024)
+#print(banner)
+
+with open(wordlist) as file:
+    for line in file:
+        usernames = line.strip()
+        tcp.send(f"VRFY {usernames}\r\n".encode())
+        usr = tcp.recv(1024)
+        #print(usr.decode())
+        a = usr.decode()
+        match = re.search(r"252", a)
+        if match:
+            response = a.strip()
+            parts = response.split()
+            print(f"FOUND USER --> {parts[2]}")
